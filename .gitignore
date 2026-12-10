@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.state/
+output/
+output_*/
+config.yaml
+# never commit service-account keys
+*key*.json
+service-account*.json
+.env
