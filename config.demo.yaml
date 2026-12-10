@@ -1,0 +1,15 @@
+# Demo settings: reads the dummy CSVs in sample_data/ instead of Google Sheets.
+data_source: csv
+company_name: Demo Retail Pvt Ltd
+report_title: Daily Sales Summary
+sender: Sales Reports <reports@example.com>
+report_recipients: [leadership@example.com]
+alert_recipients: [ops@example.com]
+date_format: "%d/%m/%Y"
+
+regions:
+  - {name: North,   monthly_target: 16000000, csv_path: sample_data/north.csv}
+  - {name: South,   monthly_target: 17500000, csv_path: sample_data/south.csv}
+  - {name: East,    monthly_target:  8500000, csv_path: sample_data/east.csv}
+  - {name: West,    monthly_target: 14500000, csv_path: sample_data/west.csv}
+  - {name: Central, monthly_target:  6000000, csv_path: sample_data/central.csv}

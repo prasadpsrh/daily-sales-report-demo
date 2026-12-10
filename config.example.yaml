@@ -1,0 +1,35 @@
+# Production settings. Copy to config.yaml and fill in.
+#
+# Tip: set config_sheet_id to a small "Config" Google Sheet with tabs
+# "Regions" (Region | Sheet ID | Range | Monthly Target) and
+# "Recipients" (Email | Type), and the team can change targets and
+# recipients there without editing this file. Those tabs override the
+# lists below.
+
+data_source: sheets
+company_name: Your Company
+report_title: Daily Sales Summary
+timezone: Asia/Kolkata
+currency_symbol: "₹"
+week_starts_on: 0              # 0 = Monday
+date_format: "%d/%m/%Y"        # how dates are typed in the sheets; remove to auto-detect
+
+sender: Sales Reports <reports@yourcompany.com>
+report_recipients:
+  - leadership@yourcompany.com
+alert_recipients:
+  - ops-manager@yourcompany.com
+
+config_sheet_id: ""            # optional, see tip above (or env CONFIG_SHEET_ID)
+state_bucket: ""               # GCS bucket for "already sent" markers (or env STATE_BUCKET)
+
+regions:
+  - name: North
+    sheet_id: 1AbC...          # the long ID in the sheet's URL
+    range: "Sales!A:B"         # tab and columns holding Date | Sales
+    monthly_target: 12500000
+  - name: South
+    sheet_id: 1DeF...
+    range: "Sales!A:B"
+    monthly_target: 15000000
+  # ...East, West, Central
