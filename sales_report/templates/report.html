@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>{{ title }}</title></head>
+{#- Inline styles only: Gmail and Outlook strip <style> blocks. -#}
+<body style="margin:0;padding:0;background:#F3F4F6;font-family:Arial,Helvetica,sans-serif;color:#111827;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F4F6;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="680" cellpadding="0" cellspacing="0" style="width:680px;max-width:100%;background:#FFFFFF;border-radius:8px;">
+
+  <tr><td style="padding:24px 28px 8px 28px;">
+    <div style="font-size:12px;color:#6B7280;text-transform:uppercase;letter-spacing:0.6px;">{{ company_name }}</div>
+    <div style="font-size:22px;font-weight:bold;margin-top:4px;">{{ title }}</div>
+    <div style="font-size:14px;color:#6B7280;margin-top:4px;">{{ report_date_long }} &nbsp;·&nbsp; Week from {{ week_start_label }} &nbsp;·&nbsp; Day {{ day_of_month }} of {{ days_in_month }}</div>
+  </td></tr>
+
+  {% if errors or warnings %}
+  <tr><td style="padding:12px 28px 0 28px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+           style="background:{{ '#FEF2F2' if errors else '#FFFBEB' }};border-left:4px solid {{ '#DC2626' if errors else '#D97706' }};">
+      <tr><td style="padding:10px 14px;font-size:13px;line-height:1.5;">
+        <strong>{{ 'Incomplete report' if errors else 'Data notes' }}</strong><br>
+        {% for i in errors %}&#9888; <strong>{{ i.region }}:</strong> {{ i.message }} Excluded from totals.<br>{% endfor %}
+        {% for i in warnings %}&#8226; <strong>{{ i.region }}:</strong> {{ i.message }}<br>{% endfor %}
+      </td></tr>
+    </table>
+  </td></tr>
+  {% endif %}
+
+  {# Headline tiles #}
+  <tr><td style="padding:16px 28px 4px 28px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+      {% for tile in tiles %}
+      <td width="33%" valign="top" style="padding:12px 14px;background:#F9FAFB;border-radius:6px;{% if not loop.last %}border-right:6px solid #FFFFFF;{% endif %}">
+        <div style="font-size:12px;color:#6B7280;">{{ tile.label }}</div>
+        <div style="font-size:20px;font-weight:bold;margin-top:4px;">{{ tile.value }}</div>
+        <div style="font-size:12px;margin-top:3px;color:{{ tile.note_colour }};">{{ tile.note }}</div>
+      </td>
+      {% endfor %}
+    </tr></table>
+  </td></tr>
+
+  {# Summary table #}
+  <tr><td style="padding:16px 28px 4px 28px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px;">
+      <tr style="background:#F9FAFB;">
+        {% for h in ["Region", "Yesterday", "vs last wk", "Week to date", "Month to date", "MTD target", "% of target"] %}
+        <th align="{{ 'left' if loop.first else 'right' }}" style="padding:9px 8px;border-bottom:1px solid #E5E7EB;font-size:11px;color:#6B7280;text-transform:uppercase;letter-spacing:0.3px;">{{ h }}</th>
+        {% endfor %}
+      </tr>
+      {% for r in rows %}
+      {% set red = r.below_target and not r.has_error %}
+      <tr style="background:{{ '#FEF2F2' if red else '#FFFFFF' }};{% if r.has_error %}color:#9CA3AF;{% endif %}">
+        <td style="padding:9px 8px;border-bottom:1px solid #F3F4F6;white-space:nowrap;font-weight:bold;color:{{ '#B91C1C' if red else '#111827' }};">
+          {% if red %}&#9660; {% endif %}{{ r.region }}{% if r.has_error %} <span style="font-weight:normal;color:#B91C1C;">(no data)</span>{% elif r.has_warning %} <span style="color:#D97706;">*</span>{% endif %}
+        </td>
+        <td align="right" style="padding:9px 8px;border-bottom:1px solid #F3F4F6;">{{ money(r.daily) }}</td>
+        <td align="right" style="padding:9px 8px;border-bottom:1px solid #F3F4F6;color:{{ growth_colour(r.wow_growth) }};">{{ growth(r.wow_growth) }}</td>
+        <td align="right" style="padding:9px 8px;border-bottom:1px solid #F3F4F6;">{{ money(r.wtd) }}</td>
+        <td align="right" style="padding:9px 8px;border-bottom:1px solid #F3F4F6;">{{ money(r.mtd) }}</td>
+        <td align="right" style="padding:9px 8px;border-bottom:1px solid #F3F4F6;color:#6B7280;">{{ money(r.mtd_target) }}</td>
+        <td align="right" style="padding:9px 8px;border-bottom:1px solid #F3F4F6;font-weight:bold;color:{{ '#9CA3AF' if r.has_error else ('#B91C1C' if red else '#047857') }};">{{ '—' if r.has_error else pct(r.mtd_vs_target) }}</td>
+      </tr>
+      {% endfor %}
+      <tr style="background:#F9FAFB;font-weight:bold;">
+        <td style="padding:10px 8px;border-top:2px solid #E5E7EB;">Total{% if total.has_error %}*{% endif %}</td>
+        <td align="right" style="padding:10px 8px;border-top:2px solid #E5E7EB;">{{ money(total.daily) }}</td>
+        <td align="right" style="padding:10px 8px;border-top:2px solid #E5E7EB;color:{{ growth_colour(total.wow_growth) }};">{{ growth(total.wow_growth) }}</td>
+        <td align="right" style="padding:10px 8px;border-top:2px solid #E5E7EB;">{{ money(total.wtd) }}</td>
+        <td align="right" style="padding:10px 8px;border-top:2px solid #E5E7EB;">{{ money(total.mtd) }}</td>
+        <td align="right" style="padding:10px 8px;border-top:2px solid #E5E7EB;color:#6B7280;">{{ money(total.mtd_target) }}</td>
+        <td align="right" style="padding:10px 8px;border-top:2px solid #E5E7EB;color:{{ '#B91C1C' if total.below_target else '#047857' }};">{{ pct(total.mtd_vs_target) }}</td>
+      </tr>
+    </table>
+    <div style="font-size:11px;color:#6B7280;margin-top:8px;line-height:1.5;">
+      &#9660; Red = month-to-date below target. Target to date = monthly target &times; {{ day_of_month }}/{{ days_in_month }}.
+      "vs last wk" compares with {{ last_week_label }}.
+      {% if warnings %}<span style="color:#D97706;">*</span> See data notes above.{% endif %}
+    </div>
+  </td></tr>
+
+  {# Charts (inline CID images - display in Gmail and Outlook) #}
+  <tr><td style="padding:20px 28px 0 28px;">
+    <img src="{{ chart_src.mtd }}" width="624" alt="Month-to-date sales vs target by region" style="display:block;width:100%;max-width:624px;height:auto;border:0;">
+  </td></tr>
+  <tr><td style="padding:16px 28px 0 28px;">
+    <img src="{{ chart_src.trend }}" width="624" alt="Daily sales by region, last 4 weeks" style="display:block;width:100%;max-width:624px;height:auto;border:0;">
+  </td></tr>
+
+  <tr><td style="padding:20px 28px 24px 28px;font-size:11px;color:#9CA3AF;border-top:1px solid #F3F4F6;">
+    Generated automatically at {{ generated_at }} from {{ region_count }} regional sheets. Reply to this email to report a problem.
+  </td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
